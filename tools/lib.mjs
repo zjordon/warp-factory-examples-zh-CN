@@ -77,11 +77,13 @@ export function ensureCommit(sha) {
   }
 }
 
-// 一个 commit 下的全部文件内容，起一个进程读完。Windows 上每起一个进程要几十毫秒，
-// 逐个 git show 在文件多的仓库里跑一次校验要十几秒
+// 一个 commit 下要翻译和原样收录的文件内容，起一个进程读完。Windows 上每起一个进程要几十毫秒，
+// 逐个 git show 在文件多的仓库里跑一次校验要十几秒。图片等其余文件用到时再单独读
 function loadBlobs(sha) {
-  const paths = [...lsTree(sha).keys()];
-  const out = git(["cat-file", "--batch"], { input: `${paths.map((p) => `${sha}:${p}`).join("\n")}\n` });
+  const paths = [...new Set([...scopeFiles(sha), ...verbatimFiles(sha)])];
+  if (!paths.length) return new Map();
+  // 部分克隆里没有的对象（比如超过克隆时大小上限的文件）不去网上取，留给后面的 git show 按需处理
+  const out = git(["cat-file", "--batch"], { input: `${paths.map((p) => `${sha}:${p}`).join("\n")}\n`, env: { ...process.env, GIT_NO_LAZY_FETCH: "1" } });
   const blobs = new Map();
   let pos = 0;
   for (const p of paths) {
@@ -97,7 +99,7 @@ function loadBlobs(sha) {
 }
 const treeBlobs = (sha) => memo(`blobs:${sha}`, () => loadBlobs(sha));
 
-// 文件内容。不在文件树里的路径（比如上游已经删除的文件）退回到单独读取，由调用方处理错误
+// 文件内容。不在这批里的路径（图片、上游已经删除的文件）单独读取，由调用方处理错误
 export const upstreamBlob = (sha, p) => memo(`blob:${sha}:${p}`, () => treeBlobs(sha).get(p) ?? git(["show", `${sha}:${p}`]));
 export const upstreamText = (sha, p) => upstreamBlob(sha, p).toString("utf8");
 
@@ -674,7 +676,7 @@ export function checkPair(srcLines, zhLines, ctx) {
       if (zhLines[i] !== ctx.expected.get(i)) problems.push({ line: i + 1, msg: "覆写未生效", src, zh: zhLines[i] });
       continue;
     }
-    let zh = ctx.raw && !inFence(ctx.states[i]) ? rewriteLine(ctx.fromFile, zhLines[i], ctx.sha) : zhLines[i];
+    let zh = ctx.raw && !inFence(ctx.states[i]) ? rewriteLine(ctx.fromFile, zhLines[i], ctx.sha, zhCarried[i]) : zhLines[i];
     const need = ctx.anchors?.get(i);
     // 后处理补上的显式锚点不算结构改动
     if (need) zh = zh.replace(/<a id="([^"]+)"><\/a>/g, (m, id) => (need.has(id) ? "" : m));
