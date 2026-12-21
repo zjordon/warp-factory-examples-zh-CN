@@ -1,0 +1,8 @@
+# 上游仓库自己的忽略规则
+__pycache__/
+*.pyc
+
+# 上游仓库的本地对象缓存和翻译工作目录，都不入库
+.upstream/
+.work/
+node_modules/

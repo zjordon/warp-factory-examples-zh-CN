@@ -1,0 +1,31 @@
+{
+  "include": [
+    "README.md",
+    "examples/*/README.md"
+  ],
+  "exclude": [
+    ".github/**"
+  ],
+  "never": [],
+  "verbatim": [
+    "**"
+  ],
+  "own": [
+    "LICENSE",
+    "LICENSE.zh-CN.md",
+    ".gitignore",
+    ".gitattributes",
+    "sync.json",
+    "AGENTS.md",
+    "TRANSLATION.md",
+    "GLOSSARY.md",
+    "SYNC.md",
+    "tools/**",
+    "config/**",
+    ".agents/**",
+    ".claude/**"
+  ],
+  "forbidden": [],
+  "frontmatter": [],
+  "freeTextKeys": []
+}

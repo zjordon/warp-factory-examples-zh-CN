@@ -1,0 +1,17 @@
+[
+  {
+    "file": "README.md",
+    "contains": "[Warp Factories](https://docs.warp.dev/factories/) is open, flexible",
+    "before": 1,
+    "after": 4,
+    "lines": [
+      "> **非官方中文译本**：本仓库是 [warpdotdev/warp-factory-examples](https://github.com/warpdotdev/warp-factory-examples)（MIT 许可，版权归 Denver Technologies, Inc.）的简体中文翻译，与 Warp 没有关系。内容对应上游 commit [{{sha7}}](https://github.com/warpdotdev/warp-factory-examples/commit/{{sha}})（上游提交于 {{date}}），以英文原版为准。**只翻译了这份 README 和各示例的 README**；示例里的配置、提示词和脚本原样收录，与上游逐字节一致，可以直接拷走使用。配套的规范中文版见 [open-factory-spec-zh-CN](https://github.com/zjordon/open-factory-spec-zh-CN)。翻译范围和原则见 [TRANSLATION.md](TRANSLATION.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。",
+      "",
+      "[Warp Factories](https://docs.warp.dev/factories/) 是一套开放、灵活的基础设施，用来搭建",
+      "你自己的软件工厂。本仓库收录的是写成代码的工厂定义，你可以改一改用在自己的",
+      "项目里：小到一个评审 automation，大到多阶段的“issue 到 PR”流程。",
+      ""
+    ],
+    "note": "README 顶部的译本声明（替换了标题后的空行和引言段）"
+  }
+]
