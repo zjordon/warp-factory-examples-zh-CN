@@ -21,6 +21,16 @@
 | implementer / reviewer / assessor / researcher | 不译 | 示例里的 worker 名 |
 | orchestrator、Demo Coordinator、meta-architect、spec reviewer | 不译 | Poteto Factory 里的角色名 |
 | blueprint | blueprint | 组件名，保留英文 |
+| Factory Components / core blueprint | 工厂组件 / 核心 blueprint | Warp 托管、可复用的 blueprint 和 worker，即 `warp/core@^1` |
+| hosted（worker）/ Warp-maintained / published | 托管的 / 由 Warp 维护的 / 发布的 | `warp/core@^1`、`warp/core/*` 这类写法保持原样 |
+| extends / inherit | 扩展 / 继承 | 配置键 `extends` 保持原样 |
+| inline blueprint | 内联 blueprint | |
+| overlay | overlay | 保留英文：叠在托管 worker 上的本地文件，只写要改的字段；“thin overlay” 译“轻量 overlay” |
+| staffs / staffing | 配备 / `staffing` | 配置键保持原样 |
+| policy / params / tune | 策略 / 参数 / 调整 | `params`、`merge_policy` 等键名保持原样 |
+| pin（a model、a ref） | 固定 | |
+| workflow | 流程 | 指 blueprint 定下的流程；Linear 的工作流状态仍译“工作流” |
+| checkpoint / playbook | 检查点 / 操作手册 | |
 | stage | 阶段 | 阶段名（`intake`、`triage` 等）保持原样 |
 | gate / human gate | 关卡 / 人工关卡 | 关卡名（`spec-review`、`human-decision` 等）保持原样 |
 | runner | runner | 组件名，保留英文 |

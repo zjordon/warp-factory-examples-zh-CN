@@ -1,17 +1,19 @@
 # Jira 到 PR
 
-在 Jira Cloud 的工作项上指派或提及 Warp，就能请求一次代码变更。
-进展会显示在 Jira 的 agent 会话里，PR 链接则写在
-工作项的一条评论里，等待人工评审和合并。
+在 Jira Cloud 的工作项上指派或提及 Warp，就能请求一次代码变更。这个
+工厂扩展了 [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/)，
+在 Jira 的 agent 会话里汇报进展，并把 PR 链接
+写成工作项上的一条评论，等待人工评审和合并。
 
 ## 文件结构
 
 ```text
 jira-to-pr/
-├── factory.yaml                                     # 仓库、Jira 集成、别名和 worker 默认值
+├── factory.yaml                                     # 仓库、Jira 集成、默认值和 warp/core@^1 blueprint
 ├── workers/
-│   ├── foreman/worker.md                            # 接收 Jira 会话，委派工作，把 PR 链接写成评论
-│   └── implementer/worker.md                        # 实现这个工作项并开出 PR
+│   └── foreman/worker.md                            # 扩展 warp/core/foreman@^1，加上 Jira 的评论和状态规则
+├── skills/
+│   └── core-skills.yaml                             # 引用所需的 warp/core 技能（pre-work-checks、code-quality、code-review、ui-verification）
 ├── automations/
 │   └── jira-agent-sessions/automation.md            # YOURKEY 项目里的 Jira agent 会话触发
 └── runners/
@@ -20,6 +22,10 @@ jira-to-pr/
 
 ## 工作原理
 
+- **共享的 `warp/core@^1` 流程**：`factory.yaml` 扩展 `warp/core@^1`，并
+  把 `warp/core/foreman` 映射到本地的 `foreman` overlay。托管的
+  `warp/core/task-worker` 和 `warp/core/researcher` 这两个 worker 直接按
+  `workerDefaults` 运行，没有本地的提示词文件。
 - **按项目限定范围的接收**：`automations/jira-agent-sessions/automation.md`
   监听 `jira` / `agent_session_created`，并过滤到
   `project_keys: [YOURKEY]`。Jira 的 agent 会话会推给你工作区里每一个
@@ -31,10 +37,9 @@ jira-to-pr/
   需要在工作项上指派或提及 Warp。这个示例
   只接入了 Jira，不过有需要的话，
   一个工厂可以同时接入 Jira 和 Linear。
-- **会话和评论里的进展**：foreman 在 Jira
-  agent 会话里汇报进展，把实现委派给 `implementer`（它会把工作项的
-  键写进分支名和 PR 标题），并发表一条
-  工作项评论，附上 PR 链接，这样会话结束后仍然看得到。
+- **会话和评论里的进展**：`workers/foreman/worker.md` 通过
+  `params.additional_instructions` 补充了针对 Jira 的指引，让 PR
+  链接既贴在 agent 会话里，也贴在一条工作项评论里。
   在会话里回复会继续同一次运行。
 - **权限与账号关联**：对 Jira 的写入是以
   发起会话的那个人的身份、用对方的 Jira 权限执行的，所以每个
@@ -59,14 +64,17 @@ jira-to-pr/
    **profile** > **Personal settings** > **Warp**。
 5. 把 `runners/linux-small.yaml` 里的 `dockerImage` 换成一个适合你的
    技术栈的镜像；（可选）再设置 `workerDefaults.model`，或者加一个 `labels` 过滤器。
+6. 保留 `skills/core-skills.yaml`（可以选择在 `source` 里固定一个 ref），或者
+   把它换成所需的 `warp/core` 技能的本地副本，放在
+   `skills/`。
 
 ## 试试这个示例
 
 在你配置的 Jira 项目里建一个验收标准清楚的小工作项，
 把它指派给 Warp，并写明要实现它、开一个
-PR。foreman 应该开一个以工作项键命名的 PR，
+PR。foreman 应该开一个引用了这个工作项的 PR，
 把链接同时贴到 agent 会话和一条工作项评论里，并把合并留给
 人来做。其他项目里的工作项不应该触发这个 automation。
 
-需要分诊、规格审批和独立评审，见
-[`sdlc-issue-to-pr`](../sdlc-issue-to-pr)。
+要调整 `warp/core@^1` 的策略参数（自主程度、issue 跟踪、合并
+策略），见 [`examples/core-blueprint-params`](../core-blueprint-params)。

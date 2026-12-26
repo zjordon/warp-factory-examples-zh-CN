@@ -78,5 +78,11 @@ product-change-implementation/
 6. 如果你把规格文档放在 `docs/specs/` 之外，要一起更新 `spec` 阶段，它在
    `factory.yaml` 和 `workers/spec/worker.md` 里。
 
+这个示例保留了一个内联 blueprint，用来说明自定义的已提交规格文档
+审批流程。如果你想改用 Warp 维护的流程，而不是自己动手
+编写阶段提示词，那就从 `warp/core@^1` 起步，见
+[`examples/core-blueprint-minimal`](../core-blueprint-minimal) 或
+[`examples/core-blueprint-params`](../core-blueprint-params)。
+
 需要分诊、移动端构建，以及 Slack 和 Linear 接收，见
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr)。

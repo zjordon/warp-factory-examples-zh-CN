@@ -78,4 +78,5 @@ git commit -m "同步上游 <新 commit 前 7 位>"
 - 上游没有 tag，按 commit 锚定，`sync.json` 里的 `sha` 就是当前对应的版本。
 - 原样收录的文件永远与上游逐字节一致。上游改了它们，不需要你动手，收尾时会自动覆盖。
 - 有些原样收录的文件路径里有空格，例如 `workers/Poteto Factory Foreman/worker.md`、`automations/Linear agent sessions/automation.md`。照原样保留，不要改名。
-- 上游的 PR #49（各示例改用共享组件 `warp/core@^1`）还没合并，它一次要动 75 个文件。合并之后的第一次同步，待办会很多：原样收录的文件不用管，集中处理示例 README。
+- 上游一次改动几十个文件时（例如 2026-12-22 合并的 #49，各示例改用 Warp 托管的工厂组件 `warp/core@^1`），待办会很多：原样收录的文件不用管，集中处理示例 README。
+- 上游新增或删除了示例时，`TRANSLATION.md`、`AGENTS.md` 里的文件数、`SYNC.md` 开头的介绍和 `GLOSSARY.md` 里的术语不会自动更新，要手动改。

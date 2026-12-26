@@ -1,5 +1,5 @@
 # Warp Factories 示例
-> **非官方中文译本**：本仓库是 [warpdotdev/warp-factory-examples](https://github.com/warpdotdev/warp-factory-examples)（MIT 许可，版权归 Denver Technologies, Inc.）的简体中文翻译，与 Warp 没有关系。内容对应上游 commit [4403281](https://github.com/warpdotdev/warp-factory-examples/commit/440328101400d7a1b31436c2c2742d6b96fa9f54)（上游提交于 2026-12-18），以英文原版为准。**只翻译了这份 README 和各示例的 README**；示例里的配置、提示词和脚本原样收录，与上游逐字节一致，可以直接拷走使用。配套的规范中文版见 [open-factory-spec-zh-CN](https://github.com/zjordon/open-factory-spec-zh-CN)。翻译范围和原则见 [TRANSLATION.md](TRANSLATION.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
+> **非官方中文译本**：本仓库是 [warpdotdev/warp-factory-examples](https://github.com/warpdotdev/warp-factory-examples)（MIT 许可，版权归 Denver Technologies, Inc.）的简体中文翻译，与 Warp 没有关系。内容对应上游 commit [3701a87](https://github.com/warpdotdev/warp-factory-examples/commit/3701a87269baa29a93b39f7e185ef1d8c59cc0ea)（上游提交于 2026-12-22），以英文原版为准。**只翻译了这份 README 和各示例的 README**；示例里的配置、提示词和脚本原样收录，与上游逐字节一致，可以直接拷走使用。配套的规范中文版见 [open-factory-spec-zh-CN](https://github.com/zjordon/open-factory-spec-zh-CN)。翻译范围和原则见 [TRANSLATION.md](TRANSLATION.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
 
 [Warp Factories](https://docs.warp.dev/factories/) 是一套开放、灵活的基础设施，用来搭建
 你自己的软件工厂。本仓库收录的是写成代码的工厂定义，你可以改一改用在自己的
@@ -24,20 +24,44 @@ Open Factory Spec `0.1` 的文档互换（例如 `v1alpha1`
 
 ## 示例一览
 
+### 工厂组件
+
+[工厂组件](https://docs.warp.dev/factories/shared-components/)提供
+由 Warp 维护的 blueprint（`warp/core@^1`）和 worker（`warp/core/*@^1`），
+它们会自动接收兼容的更新。从最贴合你流程的
+那个最小模式开始：
+
+- [`examples/core-blueprint-minimal`](examples/core-blueprint-minimal)：
+  **`warp/core@^1` 从这里开始**——一个 `factory.yaml`、一个 runner、一个
+  GitHub 触发器，没有任何本地 `workers/` 文件。
+- [`examples/core-blueprint-params`](examples/core-blueprint-params)：
+  **调整团队策略**——扩展 `warp/core@^1`，加上阶段 `params`，以及
+  成对的 `foreman` 和 `task-worker` overlay（`merge_policy`、`autonomy`、
+  `verification_instructions`）。
+- [`examples/embedded-core-blueprint`](examples/embedded-core-blueprint)：
+  **在 `warp/core@^1` 前后添加阶段或关卡**——把 `warp/core@^1` 嵌进
+  一个自定义的外层 `engineering` 阶段，带上 `staffing`、`workers`、`params` 和
+  `gateOverrides`。
+- [`examples/custom-blueprint-shared-workers`](examples/custom-blueprint-shared-workers)：
+  **保留自定义的阶段图**——定义一个内联的两阶段 blueprint
+  （`investigate` → `deliver` → `end`），同时通过轻量的本地
+  overlay 复用 Warp 托管的 `warp/core/*@^1` worker。
+
 ### 入门与完整流程
 
-- [`examples/single-repo-quickstart`](examples/single-repo-quickstart)：
-  面向单个仓库的最小工厂。foreman 把带标签的 GitHub
-  issue 转给一个负责实现的 worker，由它开出 PR 等待
-  人工评审。
 - [`examples/warp-default-blueprint`](examples/warp-default-blueprint)：
-  Warp 的默认多阶段 blueprint，面向 GitHub、Linear 和 Slack，包含一个
-  foreman、task worker、researcher，以及共享技能、automation、scorer 和一个
-  Linux runner。
+  Warp 的默认多阶段流程，扩展自 `warp/core@^1`，面向 GitHub、
+  Linear 和 Slack，带有轻量的本地 worker 模型 overlay、共享技能、
+  automation、scorer 和一个 Linux runner。
+- [`examples/single-repo-quickstart`](examples/single-repo-quickstart)：
+  面向单个仓库的最小工厂，不带 blueprint，用的是手写的
+  worker。foreman 把带标签的 GitHub issue 转给一个负责实现的 worker，
+  由它开出 PR 等待人工评审。
 - [`examples/sdlc-issue-to-pr`](examples/sdlc-issue-to-pr)：
-  多阶段 blueprint，把来自 Slack、Linear 和 GitHub 的请求依次经过
-  分诊、可选的规格编写、实现和独立评审，
-  并扩展了一个用于 iOS 构建的 macOS worker、技能和 scorer。
+  多阶段的内联 blueprint，把来自 Slack、Linear 和 GitHub 的请求
+  依次经过分诊、可选的规格编写、实现和独立评审，
+  并扩展了一个用于 iOS 构建的 macOS worker、技能和
+  scorer。
 - [`examples/product-change-implementation`](examples/product-change-implementation)：
   把带标签的 issue 变成草稿 PR 里一份人可以编辑的规格文档，
   等待已提交的修订版得到明确批准，然后在同一个
@@ -46,18 +70,21 @@ Open Factory Spec `0.1` 的文档互换（例如 `v1alpha1`
 ### 接收与集成
 
 - [`examples/slack-to-pr`](examples/slack-to-pr)：
-  在指定的 Slack 频道里提及工厂，即可请求代码变更。
-  进度、澄清问题和 PR 链接都留在同一个
-  消息线程里。
+  扩展 `warp/core@^1`，用于 Slack 频道接收。在某一个指定的
+  Slack 频道里提及工厂，让进度、澄清问题和 PR
+  链接都留在同一个消息线程里。
 - [`examples/linear-to-pr`](examples/linear-to-pr)：
-  把某个团队的 Linear issue 委派给工厂。进度留在
-  agent 会话里，PR 会挂到 issue 上供人工评审。
+  扩展 `warp/core@^1`，用于 Linear agent 会话。把某个
+  团队的 Linear issue 委派给工厂，并把产出的 PR 挂到 issue 上供
+  人工评审。
 - [`examples/jira-to-pr`](examples/jira-to-pr)：
-  在某个项目的 Jira Cloud 工作项上指派或提及 Warp 来请求
-  代码变更，PR 链接会回到会话里，并作为一条评论贴出。
+  扩展 `warp/core@^1`，用于 Jira Cloud agent 会话。在某个
+  项目的工作项上指派或提及 Warp，PR 链接会回到
+  会话里，并作为一条工作项评论贴出。
 - [`examples/github-assigned-issue`](examples/github-assigned-issue)：
-  把带标签的 GitHub issue 指派给工厂即可开工。讲的是
-  基于指派的接收方式，以及什么时候该选它而不是就绪标签。
+  扩展 `warp/core@^1`，没有任何本地 worker 文件，用于基于指派的
+  GitHub 接收。讲的是指派带标签的 issue，以及什么时候该选指派
+  而不是就绪标签。
 
 ### Blueprint 模式
 
@@ -109,12 +136,13 @@ Open Factory Spec `0.1` 的文档互换（例如 `v1alpha1`
   消费方之间只做新增的契约变更，每个有改动的仓库各开一个 PR，
   并按提供方优先的顺序合并。
 - [`examples/multi-harness`](examples/multi-harness)：
-  多阶段 blueprint，用 Warp Agent harness 协调工作，
-  用 Claude Code 实现变更，并用 Codex 评审，全程使用
-  托管机密。
+  扩展 `warp/core@^1`，给每个角色配备不同的 harness：用 Warp
+  Agent harness 做协调，用 Claude Code 做 `implement`，用 Codex 做
+  `review`，全程使用托管机密。
 - [`examples/self-hosted-worker`](examples/self-hosted-worker)：
-  在你的基础设施上运行快速入门里的工厂，做法是选一个
-  自托管 worker（用 `workerHost` 指定），并让 runner 的平台与之匹配。
+  扩展 `warp/core@^1`，在你自己的基础设施上运行，
+  不需要任何本地 worker 文件：选一个自托管 worker（用 `workerHost` 指定），
+  并让 runner 的平台与之匹配。
 - [`examples/github-skill`](examples/github-skill)：
   把共享的 GitHub 技能纳入你工厂仓库的版本管理，
   并通过 PR 评审它的更新；起点是 MCP 出现之前的 CLI 基线。
@@ -160,10 +188,16 @@ python3 scripts/validate_factory_files.py examples/single-repo-quickstart
   以及 [`webhooks/<name>.yaml`](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/webhooks.md)。
   给资源改名就是移动它的文件或目录。
 - **Blueprint**：多阶段流程、流转规则和人工关卡
-  声明在 `factory.yaml` 的 `blueprint` 下面（见
+  在 `factory.yaml` 的 `blueprint` 下声明，可以扩展一个已发布的
+  共享 blueprint（`blueprint.extends: warp/core@^1`），也可以内联声明
+  各个阶段（见
+  [使用工厂组件](https://docs.warp.dev/factories/shared-components/)
+  和
   [blueprint 指南](https://github.com/warpdotdev/open-factory-spec/blob/main/docs/blueprints.md)）。
 - **每个工厂一个 foreman**：恰好有一个 worker 声明
-  `workerRole: FOREMAN`。
+  `workerRole: FOREMAN`（或者 `extends: warp/core/foreman@^1`）。扩展了
+  `warp/core@^1` 的工厂会自动继承 Warp 托管的 foreman，可以
+  省掉本地的 `workers/`。
 - **harness 或模型**：`model`（Warp Agent harness 的简写）和
   `harness` 互斥；`workerDefaults` 必须声明其中之一。
 - **覆盖是整体替换**：在 worker 或 automation 上声明 `secrets` 或 `mcpServers`，

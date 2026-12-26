@@ -50,5 +50,10 @@ single-repo-quickstart/
    技术栈的镜像。
 4. （可选）把 `workerDefaults.model` 设成某个具体的 Warp Agent 模型 ID。
 
+这个示例不用 blueprint，保持内联，用来说明尽可能小的
+工厂布局，worker 都是手写的。想从 Warp 维护的
+多阶段流程起步，一个本地 worker 文件也不写，就扩展 `warp/core@^1`，做法见
+[`examples/core-blueprint-minimal`](../core-blueprint-minimal)。
+
 需要分诊、已提交规格的审批，以及对修订版的独立评审，见
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr)。

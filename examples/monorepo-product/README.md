@@ -78,3 +78,8 @@ monorepo-product/
    monorepo 用的是别的包管理器、构建工具或默认分支的话。
 6. 如果你不是在 Node 22 上构建，替换 `runners/linux-web.yaml` 里的 `dockerImage`，
    并把 `factory.yaml` 里的 `alias` 设成你的工厂的名字。
+
+这个示例保留了一个内联 blueprint，用来说明自定义的 monorepo 范围限定和
+共享包升级流程。如果你想把 Warp 维护的
+`warp/core@^1` 流程包在一个自定义的接收阶段后面，见
+[`examples/embedded-core-blueprint`](../embedded-core-blueprint)。

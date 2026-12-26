@@ -107,6 +107,12 @@ sdlc-issue-to-pr/
    如果两个跟踪系统都用，就留着它。
 3. 更新 `triage` 阶段和 `workers/triage/worker.md` 里对跟踪系统的引用。
 
+这个示例保留了自己的内联 blueprint，用来说明一个自定义的八阶段图，
+带有一条专门的 macOS 移动端构建分支。如果你想用 Warp 维护的
+流程，又不想自己维护阶段提示词，可以从 `warp/core@^1` 起步，见
+[`examples/warp-default-blueprint`](../warp-default-blueprint) 或
+[`examples/core-blueprint-params`](../core-blueprint-params)。
+
 想了解对人写的 PR 做咨询性评审，见
 [`code-review-only`](../code-review-only)。想了解定时维护，见
 [`common-automations`](../common-automations)。

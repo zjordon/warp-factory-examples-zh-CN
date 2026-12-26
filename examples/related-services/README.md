@@ -79,5 +79,13 @@ related-services/
    `automations/issue-labeled/automation.md`）。
 5. 在 `factory.yaml` 里设置 `alias`，（可选）再设置 `workerDefaults.model`。
 
+这个示例保留了一个内联 blueprint，用来说明自定义的、提供方优先的
+多仓库契约流程。如果你想改用 Warp 维护的
+流程，可以从 `warp/core@^1` 起步，见
+[`examples/core-blueprint-minimal`](../core-blueprint-minimal) 或
+[`examples/core-blueprint-params`](../core-blueprint-params)；想在保留自定义的
+内联 blueprint 的同时复用托管的 `warp/core/*@^1` worker，见
+[`examples/custom-blueprint-shared-workers`](../custom-blueprint-shared-workers)。
+
 想要带 Slack 和 Linear 接收的完整生命周期，见
 [`sdlc-issue-to-pr`](../sdlc-issue-to-pr)。

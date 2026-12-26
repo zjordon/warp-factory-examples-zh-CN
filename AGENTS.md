@@ -10,11 +10,11 @@
    - 跨行写法的行内代码（上一行以没闭合的反引号结尾）逐行对应，不能把两行的内容互相挪动。
    - 整行只有标记或符号的行必须与上游一致，只允许把英文标点换成对应的中文标点。
 3. **围栏代码块逐字一致**。唯一的例外是 `text` 块里目录树行的行尾注释：可以译成中文，`#` 和它前面的空格数不变。`bash` 块里的命令、将来可能出现的 YAML 示例都不动，示例是给读者直接拷走的。
-4. **只翻译 23 个 README**：根目录的 `README.md` 和 22 个 `examples/*/README.md`，由 `config/scope.json` 的 `include` 决定。其余文件都在 `verbatim` 里，必须与上游逐字节一致，不要手工编辑，包括 `factory.yaml`、worker 提示词、automation、runner、技能、scorer 和 `scripts/`。README 里引用它们的路径一律保持原样，哪怕路径里有空格。
+4. **只翻译 27 个 README**：根目录的 `README.md` 和 26 个 `examples/*/README.md`，由 `config/scope.json` 的 `include` 决定。其余文件都在 `verbatim` 里，必须与上游逐字节一致，不要手工编辑，包括 `factory.yaml`、worker 提示词、automation、runner、技能、scorer 和 `scripts/`。README 里引用它们的路径一律保持原样，哪怕路径里有空格。
 5. 译文里不加译者注，不补充上游没有的内容。
    - 例外只有 README 顶部的译本声明，由 `config/overrides.json` 加入。
 6. 中文语境里用弯引号 “ ”，不用直引号。
-7. **不要手工 `git add` 原样收录的文件**。上游有 3 个文件带可执行位，Windows 上的 `git add` 会把它丢掉。提交前先跑一遍后处理，它会用 `git update-index` 补上，校验脚本会检查这一项。
+7. **不要手工 `git add` 原样收录的文件**。上游有 2 个文件带可执行位，Windows 上的 `git add` 会把它丢掉。提交前先跑一遍后处理，它会用 `git update-index` 补上，校验脚本会检查这一项。
 
 ## 改动后必做
 
@@ -54,7 +54,7 @@ skill 的正本在 `.agents/skills/sync-upstream/SKILL.md`。`.claude/skills/syn
 | `postprocess.mjs` | 后处理，见上 |
 | `sync.mjs` | 同步上游：检测、机械套用、生成待办、收尾 |
 | `patch-lines.mjs` | 按行号把译文打到上游原文上：从上游原文出发，只替换补丁里列出的行。适合翻译新增的示例 README |
-| `chunk.mjs` | 把大文件切成按行对齐的片段，分批翻译后再拼装。本仓库的文件都很小（最大的一篇 177 行），用不上；`--assemble` 会用 `.work/out/` 里的片段整体覆盖对应的文件，不要对已有的译文重跑 |
+| `chunk.mjs` | 把大文件切成按行对齐的片段，分批翻译后再拼装。本仓库的文件都很小（最大的一篇 211 行），用不上；`--assemble` 会用 `.work/out/` 里的片段整体覆盖对应的文件，不要对已有的译文重跑 |
 
 ### 用 patch-lines.mjs 翻译
 

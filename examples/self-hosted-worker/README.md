@@ -1,6 +1,7 @@
 # 自托管 worker
 
-在受管理的自托管 worker 上运行快速入门里的工厂。Warp 负责协调
+在受管理的自托管 worker 上运行 [`warp/core@^1`](https://docs.warp.dev/factories/shared-components/)，
+不需要任何本地 `workers/` 文件。Warp 负责协调
 工厂，而你的自托管 worker 负责检出仓库、运行
 命令，并在你自己的基础设施上提供沙箱文件系统。
 
@@ -8,10 +9,9 @@
 
 ```text
 self-hosted-worker/
-├── factory.yaml                             # 仓库、别名和默认的 workerHost: factory-worker
-├── workers/
-│   ├── foreman/worker.md                    # 接收 issue，把实现工作委派出去，发布进展
-│   └── implementer/worker.md                # 在你的自托管网络里实现变更
+├── factory.yaml                             # 仓库、warp/core@^1 blueprint 和 workerHost: factory-worker
+├── skills/
+│   └── core-skills.yaml                     # 引用所需的 warp/core 技能（pre-work-checks、code-quality、code-review、ui-verification）
 ├── automations/
 │   └── issue-labeled/automation.md          # GitHub issue 带上 factory-ready 标签时触发
 └── runners/
@@ -20,9 +20,13 @@ self-hosted-worker/
 
 ## 工作原理
 
+- **共享的 `warp/core@^1` 流程**：`factory.yaml` 设置了
+  `blueprint.extends: warp/core@^1` 并省略 `workers/`。`workerDefaults`
+  （`model: auto`、`runner: linux-worker`、`workerHost: factory-worker`）会自动
+  应用到托管的 foreman、task worker 和 researcher 上。
 - **自托管执行**：把 `workerHost: factory-worker` 设在
   `factory.yaml` 的 `workerDefaults` 下，这个工厂里的每次运行都会被路由到那个
-  自托管 worker。单个 worker 或 automation 可以覆盖
+  自托管 worker。本地的 worker overlay 或 automation 可以覆盖
   `workerHost`（例如用 `workerHost: warp` 让某个 worker 跑在
   Warp 托管的算力上）。
 - **平台匹配**：runner 的平台必须和你的 worker 后端
@@ -52,5 +56,12 @@ self-hosted-worker/
 3. 把 `factory.yaml` 里的 `workerHost` 设成你的 worker 的 `--worker-id`。
 4. 把 `runners/linux-worker.yaml` 里的 `platform.arch` 设成和你的 Docker
    守护进程一致（`linux/amd64` 用 `x86_64`，`linux/arm64` 用 `aarch64`）。
-5. （可选）把个别 worker 改回 Warp 托管的算力上运行，方法是加上
-   `workerHost: warp`。
+5. 保留 `skills/core-skills.yaml`（可以选择在 `source` 里固定一个 ref），或者
+   把它换成所需的 `warp/core` 技能的本地副本，放在
+   `skills/`。
+6. （可选）要把某个 worker 改回 Warp 托管的算力上运行，就在
+   `workers/` 下加一个本地 overlay，让它扩展托管的那一份（例如
+   `extends: warp/core/task-worker@^1` 加上 `workerHost: warp`），然后在
+   `factory.yaml` 的 `blueprint.workers` 下把它映射进去（例如
+   `warp/core/task-worker: task-worker`），或者把它指派给特定阶段，用的是
+   `blueprint.staffing`。
